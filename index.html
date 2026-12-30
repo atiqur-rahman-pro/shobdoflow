@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4F46E5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ShobdoFlow" />
+  <meta name="description" content="Learn 2,000 everyday &amp; advanced English words easily with Bangla meanings, pronunciation, flashcards, and quizzes." />
+  <title>ShobdoFlow — 2,000 English Words</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button id="backBtn" class="icon-btn hidden" aria-label="Go back">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1 id="headerTitle">ShobdoFlow</h1>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <button id="openLiveTransBtn" class="pill-btn" aria-label="Live Bangla Translator" title="Speak Bangla → English / Chinese / Japanese" style="background:rgba(16,185,129,0.14);color:#059669;border:1px solid rgba(16,185,129,0.35);">
+          <span>🎙️ Translate</span>
+        </button>
+        <button id="installBtn" class="pill-btn hidden" aria-label="Install app">
+          <span>Install</span>
+        </button>
+        <button id="themeBtn" class="icon-btn" aria-label="Toggle dark mode">
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Global Top Search Bar -->
+    <div class="global-search-wrap" id="globalSearchWrap">
+      <div class="global-search-bar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--text-muted);flex-shrink:0;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="globalSearchInput" type="search" placeholder="Search any of 2,000 words (English / বাংলা / #no)..." autocomplete="off" />
+        <button id="globalSearchClear" class="search-clear-btn hidden" aria-label="Clear search">✕</button>
+      </div>
+      <div id="globalSearchResults" class="global-search-results hidden"></div>
+    </div>
+
+    <!-- Main Scroll Area -->
+    <main id="mainContent" class="main-content">
+      <!-- Views rendered dynamically by app.js -->
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-item active" data-tab="home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-tab="lessons">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        <span>Lessons</span>
+      </button>
+      <button class="nav-item" data-tab="cards">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h6"/></svg>
+        <span>Cards</span>
+      </button>
+      <button class="nav-item" data-tab="quiz">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button class="nav-item" data-tab="search">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span>Search</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Daily Goal</div>
+            <div class="setting-sub">Words to master each day</div>
+          </div>
+          <select id="dailyGoalSelect" class="select-input">
+            <option value="10">10 words</option>
+            <option value="20" selected>20 words</option>
+            <option value="30">30 words</option>
+            <option value="50">50 words</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Voice Speed</div>
+            <div class="setting-sub">English pronunciation speed</div>
+          </div>
+          <select id="speechRateSelect" class="select-input">
+            <option value="0.65">Slow (0.65x)</option>
+            <option value="0.9" selected>Normal (0.9x)</option>
+            <option value="1.05">Fast (1.05x)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Show Bangla Pronunciation</div>
+            <div class="setting-sub">উচ্চারণ guide on cards & lists</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showPronToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Dark Mode</div>
+            <div class="setting-sub">Comfortable for night study</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="darkModeToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-divider"></div>
+        <button id="testVoiceBtn" class="btn btn-secondary btn-full">Test English Voice</button>
+        <button id="resetProgressBtn" class="btn btn-danger btn-full">Reset All Progress</button>
+        <div class="mobile-tip">
+          <strong>Mobile Tip:</strong> Open this app in Chrome (Android) or Safari (iPhone), tap menu ⋮ / Share, and choose <em>"Add to Home Screen"</em> to use it like a native offline app!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Word Deep Dive Modal -->
+  <div id="deepDiveModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ddTitle">
+    <div class="modal-backdrop" id="ddBackdrop"></div>
+    <div class="modal-sheet dd-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header" style="position:sticky;top:0;background:var(--surface);padding:6px 0 12px;z-index:2;border-bottom:1px solid var(--border);margin-bottom:14px;">
+        <div>
+          <h2 id="ddTitle">Word Deep Dive</h2>
+          <div id="ddSub" style="font-size:0.78rem;color:var(--text-muted);font-weight:600;"></div>
+        </div>
+        <button id="closeDdBtn" class="icon-btn" aria-label="Close deep dive">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="ddContent" class="dd-content"></div>
+    </div>
+  </div>
+
+  <!-- Live Bangla Voice Translator Modal -->
+  <div id="liveTransModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ltTitle">
+    <div class="modal-backdrop" id="ltBackdrop"></div>
+    <div class="modal-sheet dd-sheet lt-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header" style="position:sticky;top:0;background:var(--surface);padding:6px 0 12px;z-index:2;border-bottom:1px solid var(--border);margin-bottom:14px;">
+        <div>
+          <h2 id="ltTitle">🎙️ Live Voice Translator</h2>
+          <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">বাংলায় বলুন — সাথে সাথে English, 中文, 日本語 &amp; العربية দেখুন</div>
+        </div>
+        <button id="closeLtBtn" class="icon-btn" aria-label="Close translator">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="lt-controls-row">
+        <select id="ltSourceLang" class="lt-select" aria-label="Speaking language">
+          <option value="bn-BD" selected>🇧🇩 Speak: বাংলা (Bangladesh)</option>
+          <option value="bn-IN">🇮🇳 Speak: বাংলা (India)</option>
+          <option value="en-US">🇺🇸 Speak: English</option>
+        </select>
+        <button id="ltMicBtn" class="lt-mic-btn">🎙️ Start Speaking (বাংলা)</button>
+        <button id="ltClearBtn" class="btn btn-sm btn-outline">Clear</button>
+      </div>
+
+      <div id="ltStatus" class="lt-status">Ready. Tap mic to speak in Bangla (works best in Chrome / Edge).</div>
+
+      <div class="lt-source-box">
+        <textarea id="ltSourceText" rows="3" placeholder="এখানে বাংলায় বলুন বা লিখুন... (যেমন: আমি আগামীকাল ঢাকায় যাব।)"></textarea>
+        <button id="ltTranslateBtn" class="btn btn-sm btn-primary" style="margin-top:6px;">Translate Now</button>
+      </div>
+
+      <div class="lt-toggle-label">Show languages at the same time:</div>
+      <div id="ltLangToggles" class="lt-lang-toggles"></div>
+
+      <div id="ltResults" class="lt-results"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./deepdive.js"></script>
+  <script src="./nuance.js"></script>
+  <script src="./translator.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
