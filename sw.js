@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shobdoflow-v11';
+const CACHE_NAME = 'shobdoflow-v12';
 const ASSETS = [
   './',
   './index.html',

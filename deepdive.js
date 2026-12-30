@@ -2,6 +2,87 @@
 // Every other word in the 1,500-word list automatically gets a full 6-section
 // Deep Dive lesson + interactive 5-question quiz generated from data.js & sentences.js.
 window.CURATED_DEEP_DIVE = {
+  abolish: {
+    ipa: '/əˈbɒl.ɪʃ/',
+    pos: 'Verb',
+    register: 'Formal',
+    level: 'B2–C1',
+    bnFull: 'বিলোপ করা · আনুষ্ঠানিকভাবে বাতিল করা',
+    synonyms: ['Eliminate', 'Do away with', 'Put an end to'],
+    antonyms: ['Establish', 'Introduce', 'Institute'],
+    easyMeaning: {
+      bn: 'কোনো প্রচলিত আইন, নিয়ম, প্রথা বা ব্যবস্থাকে আনুষ্ঠানিকভাবে সম্পূর্ণ বন্ধ করে দেওয়াকে Abolish বলে।',
+      en: 'To officially end a law, rule, system or practice.'
+    },
+    examplesOfDay: [
+      { tag: '1. Education 🎓', en: 'The school decided to abolish the uniform rule.', bn: 'স্কুল কর্তৃপক্ষ ইউনিফর্ম পরার নিয়ম বাতিল করার সিদ্ধান্ত নিয়েছে।' },
+      { tag: '2. Government 🏛️', en: 'The government has abolished the extra tax.', bn: 'সরকার অতিরিক্ত কর বিলোপ করেছে।' },
+      { tag: '3. Workplace 💼', en: 'Our company plans to abolish mandatory overtime.', bn: 'আমাদের কোম্পানি বাধ্যতামূলক ওভারটাইমের নিয়ম বাতিল করার পরিকল্পনা করছে।' }
+    ],
+    formula: 'Abolish = আনুষ্ঠানিকভাবে শেষ করে দেওয়া',
+    intro: 'To officially end a law, rule, system or practice.',
+    bnMeaning: 'বাংলায়: বিলোপ করা · আনুষ্ঠানিকভাবে বাতিল করা',
+    logic: {
+      title: 'Understand the Basic Logic',
+      story: 'ধরো, তোমার স্কুলে একটি নিয়ম ছিল যে সবাইকে শনিবারেও ক্লাস করতে হবে। পরবর্তীতে স্কুল কর্তৃপক্ষ সেই নিয়মটি সম্পূর্ণ বাতিল করে দিল। এখানেই তুমি Abolish ব্যবহার করতে পারবে।',
+      flow: 'Existing Rule → Official Decision → Rule Ends',
+      exampleEn: 'The school abolished Saturday classes.',
+      exampleBn: 'স্কুল কর্তৃপক্ষ শনিবারের ক্লাস বাতিল করে দিয়েছে।',
+      sameAs: 'To officially stop a law, rule, or system.',
+      takeaway: 'Existing Rule → Official Decision → Rule Ends'
+    },
+    wordForms: [
+      { form: 'Base Form', word: 'Abolish', bn: 'বিলোপ করা' },
+      { form: 'Past Simple', word: 'Abolished', bn: 'বিলোপ করেছিল' },
+      { form: 'Past Participle', word: 'Abolished', bn: 'বিলোপ করা হয়েছে (passive-এ)' },
+      { form: 'Present Participle', word: 'Abolishing', bn: 'বিলোপ করছে' },
+      { form: 'Third Person', word: 'Abolishes', bn: 'বিলোপ করে' },
+      { form: 'Noun', word: 'Abolition', bn: 'বিলোপ / অবসান' }
+    ],
+    collocations: [
+      { en: 'Abolish a law', bn: 'আইন বাতিল করা' },
+      { en: 'Abolish a rule', bn: 'নিয়ম বাতিল করা' },
+      { en: 'Abolish slavery', bn: 'দাসপ্রথা বিলোপ করা' },
+      { en: 'Abolish a tax', bn: 'কর বিলোপ করা' },
+      { en: 'Abolish a system', bn: 'কোনো ব্যবস্থা বিলোপ করা' },
+      { en: 'Abolish the death penalty', bn: 'মৃত্যুদণ্ড বিলোপ করা' }
+    ],
+    everydayExamples: [
+      { type: '🟢 Positive', en: 'The school abolished the old rule.', bn: 'স্কুলটি পুরোনো নিয়ম বাতিল করেছে।' },
+      { type: '🔴 Negative', en: 'They did not abolish the tax.', bn: 'তারা করটি বাতিল করেনি।' },
+      { type: '🔵 Question', en: 'Should we abolish this rule?', bn: 'আমাদের কি এই নিয়মটি বাতিল করা উচিত?' },
+      { type: '🟣 Passive', en: 'Slavery was abolished.', bn: 'দাসপ্রথা বিলোপ করা হয়েছিল।' },
+      { type: '🟠 Future', en: 'The company will abolish this policy.', bn: 'কোম্পানিটি এই নীতি বাতিল করবে।' }
+    ],
+    structures: [
+      { label: 'Active Voice', formula: 'Subject + abolish + Object', example: 'The government abolished the law.' },
+      { label: 'Passive Voice', formula: 'Subject + be verb + abolished', example: 'The law was abolished.' },
+      { label: 'Modal Verb', formula: 'Subject + should/can/must + abolish + Object', example: 'We should abolish unfair rules.' }
+    ],
+    similarWords: [
+      { word: 'Abolish', bn: 'বিলোপ করা', usage: 'আইন, নিয়ম, প্রথা' },
+      { word: 'Eliminate', bn: 'দূর করা', usage: 'সমস্যা, ভুল, ঝুঁকি' },
+      { word: 'Cancel', bn: 'বাতিল করা', usage: 'মিটিং, বুকিং, অনুষ্ঠান' },
+      { word: 'Remove', bn: 'সরিয়ে ফেলা', usage: 'বস্তু, দাগ, বাধা' },
+      { word: 'Repeal', bn: 'আইন প্রত্যাহার করা', usage: 'প্রণীত আইন' }
+    ],
+    mistakes: [
+      { wrong: 'I abolished my meeting.', right: 'I cancelled my meeting.', why: 'মিটিং বাতিল করার ক্ষেত্রে Cancel ব্যবহার করতে হয়।' },
+      { wrong: 'I abolished the stain from my shirt.', right: 'I removed the stain from my shirt.', why: 'শার্টের দাগ দূর করার ক্ষেত্রে Remove ব্যবহার করতে হয়।' },
+      { wrong: 'The government abolish the law yesterday.', right: 'The government abolished the law yesterday.', why: 'Yesterday থাকায় Past Simple ব্যবহার করতে হবে।' }
+    ],
+    quizInstruction: 'Practice yourself with 5 different question types.',
+    quiz: [
+      { type: 'Meaning Test', q: 'What does abolish mean?', opts: ['প্রতিষ্ঠা করা', 'বিলোপ করা', 'অনুমতি দেওয়া'], ans: 1, why: 'Abolish মানে কোনো আইন, নিয়ম বা প্রথা আনুষ্ঠানিকভাবে বিলোপ/বাতিল করা।' },
+      { type: 'Synonym Test', q: 'Which word is closest in meaning to abolish?', opts: ['Establish', 'Create', 'Eliminate'], ans: 2, why: 'Eliminate হলো abolish-এর কাছাকাছি অর্থ; establish ও create এর বিপরীত।' },
+      { type: 'Fill in the Blank', q: 'The government decided to _____ the old tax.', opts: ['abolish', 'abolishing', 'abolished'], ans: 0, why: '“decided to”-এর পর verb-এর base form (abolish) বসে।' },
+      { type: 'Correct Sentence', q: 'Choose the correct sentence.', opts: ['I abolished my appointment.', 'The government abolished the old law.', 'She abolish the rule yesterday.'], ans: 1, why: 'আইন বিলোপ করতে abolish এবং গতকাল বোঝাতে abolished ব্যবহার করতে হয়।' },
+      { type: 'Translation Test', q: 'স্কুলটি পুরোনো নিয়ম বাতিল করেছে।', opts: ['The school established the old rule.', 'The school abolished the old rule.', 'The school abolish the old rule.'], ans: 1, why: '“বাতিল করেছে” বোঝাতে Past Simple (abolished) ব্যবহার করতে হয়।' }
+    ],
+    trick: 'Abolish → অবশেষে শেষ! মনে করো, একটি অন্যায্য নিয়ম অবশেষে সম্পূর্ণ শেষ করে দেওয়া হলো।',
+    trickExample: 'Abolish = আনুষ্ঠানিকভাবে শেষ করে দেওয়া।'
+  },
+
   unless: {
     formula: 'Unless = If not',
     intro: 'Unless means “if not” or “except if.” We use unless when something will happen or not happen depending on a condition.',

@@ -313,6 +313,12 @@
   }
 
   // ===== HOME VIEW =====
+  function getDueRevisionCount() {
+    const srs = state.srs || {};
+    const now = Date.now();
+    return Object.values(srs).filter((item) => item && item.nextReview && item.nextReview <= now).length;
+  }
+
   function renderHome() {
     const masteredCount = masteredSet.size;
     const goal = state.dailyGoal || 20;
@@ -320,12 +326,22 @@
     const r = 34;
     const circ = 2 * Math.PI * r;
     const offset = circ - (todayPct / 100) * circ;
+    const accuracy = state.quizAttemptTotal > 0 ? Math.round((state.quizCorrectTotal / state.quizAttemptTotal) * 100) : 0;
+    const dueCount = getDueRevisionCount();
 
-    // Word of the day based on date
-    const daySeed = Math.floor(Date.now() / 86400000);
-    const wotd = ALL_WORDS[daySeed % ALL_WORDS.length] || ALL_WORDS[0];
+    // Showcase abolish (#818) & curated words first, rotating daily
+    const showcaseOrder = ['abolish', 'unless', 'if', 'because', 'although', 'however', 'therefore'];
+    const showcaseWord = showcaseOrder.map((k) => ALL_WORDS.find((x) => x.word.toLowerCase() === k)).find(Boolean);
+    const wotd = showcaseWord || ALL_WORDS[0];
+    const wdd = (CURATED_DEEP_DIVE && CURATED_DEEP_DIVE[wotd.word.toLowerCase()]) || null;
     const lastLesson = LESSONS.find((l) => l.id === state.lastLessonId) || LESSONS[0];
     const lp = getLessonProgress(lastLesson);
+
+    const synList = wdd && wdd.synonyms ? wdd.synonyms : (wotd.syn ? [wotd.syn] : ['—']);
+    const antList = wdd && wdd.antonyms ? wdd.antonyms : (wotd.ant ? [wotd.ant] : ['—']);
+    const wotdExamples = wdd && wdd.examplesOfDay ? wdd.examplesOfDay : [];
+    const easyBn = wdd && wdd.easyMeaning ? wdd.easyMeaning.bn : getNuance(wotd).bn;
+    const easyEn = wdd && wdd.easyMeaning ? wdd.easyMeaning.en : getNuance(wotd).en;
 
     mainEl.innerHTML = `
       <div class="hero-card">
@@ -345,6 +361,76 @@
               stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
           </svg>
           <div class="ring-text">${todayPct}%<small>today</small></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-stat"><span>🔄</span><div><div class="ds-val">${dueCount}</div><div class="ds-lbl">Today's Revision</div></div></div>
+        <div class="dash-stat"><span>🏆</span><div><div class="ds-val">${accuracy}%</div><div class="ds-lbl">Quiz Accuracy</div></div></div>
+        <div class="dash-stat"><span>🔖</span><div><div class="ds-val">${starredSet.size}</div><div class="ds-lbl">Saved Words</div></div></div>
+        <div class="dash-stat"><span>🎯</span><div><div class="ds-val">${state.todayCount}/${goal}</div><div class="ds-lbl">Daily Target</div></div></div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">🌟 Word of the Day</span>
+      </div>
+      <div class="wotd-card">
+        <div class="wotd-header-row">
+          <span class="wotd-badge">Word #${wotd.no} • Lesson ${String(wotd.lesson).padStart(2, '0')}</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="star-btn ${starredSet.has(wotd.no) ? 'starred' : ''}" id="wotdStar" aria-label="Save word">
+              ${starredSet.has(wotd.no) ? STAR_FILLED_SVG : STAR_SVG}
+            </button>
+            <button class="speak-btn" id="wotdSpeak" aria-label="Pronounce word">${SPEAKER_SVG}</button>
+          </div>
+        </div>
+
+        <div class="wotd-main-word">${esc(wotd.word)}</div>
+        <div class="wotd-ipa">${esc(wotd.pron)}${wdd && wdd.ipa ? ` • ${esc(wdd.ipa)}` : ''}</div>
+        <div class="wotd-pills">
+          <span class="wotd-pill pos">${esc((wdd && wdd.pos) || 'Word')}</span>
+          <span class="wotd-pill">${esc((wdd && wdd.register) || 'Everyday')}</span>
+          <span class="wotd-pill lvl">${esc((wdd && wdd.level) || 'A2–B2')}</span>
+        </div>
+        <div class="wotd-bn-big">${esc((wdd && wdd.bnFull) || wotd.bn)}</div>
+
+        <div class="syn-ant-grid">
+          <div class="sa-col syn">
+            <div class="sa-col-title">🟢 Synonyms</div>
+            <ul>${synList.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+          </div>
+          <div class="sa-col ant">
+            <div class="sa-col-title">🔴 Antonyms</div>
+            <ul>${antList.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+          </div>
+        </div>
+
+        <div class="nuance-box">
+          <div class="nuance-box-title">💡 Easy Meaning</div>
+          <div class="nu-bn">${esc(easyBn)}</div>
+          <div class="nu-en">${esc(easyEn)}</div>
+        </div>
+
+        ${wotdExamples.length ? `
+          <div class="wotd-example-box">
+            <div class="nuance-box-title" style="margin-bottom:2px;">💬 Examples of the Day</div>
+            ${wotdExamples.map((ex) => `
+              <div class="wotd-ex-item">
+                <div>
+                  <div class="wotd-ex-tag">${esc(ex.tag)}</div>
+                  <div class="wotd-ex-en">${esc(ex.en)}</div>
+                  <div class="wotd-ex-bn">${esc(ex.bn)}</div>
+                </div>
+                <button class="sent-speak-mini" data-wotd-speak="${esc(ex.en)}" aria-label="Listen">${SPEAKER_SVG}</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <button class="btn btn-primary btn-full" data-deep="${wotd.no}" style="margin-top:12px;">📖 Open Full Lesson</button>
+        <div class="wotd-actions">
+          <button class="btn btn-outline btn-sm" id="wotdSaveBtn">${starredSet.has(wotd.no) ? '🔖 Saved' : '🔖 Save Word'}</button>
+          <button class="btn btn-emerald btn-sm" id="wotdKnowBtn">${masteredSet.has(wotd.no) ? '✓ Mastered' : '✓ I Know This'}</button>
         </div>
       </div>
 
@@ -383,42 +469,15 @@
           <span>English or Bangla</span>
         </button>
       </div>
-
-      <div class="section-header">
-        <span class="section-title">Word of the Day</span>
-      </div>
-      <div class="card">
-        <div class="wotd-top">
-          <div>
-            <div class="wotd-label">Word #${wotd.no} • Lesson ${String(wotd.lesson).padStart(2, '0')}</div>
-            <div class="wotd-word">${esc(wotd.word)}</div>
-            ${state.showPron ? `<div class="wotd-pron">${esc(wotd.pron)}</div>` : ''}
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button class="star-btn ${starredSet.has(wotd.no) ? 'starred' : ''}" id="wotdStar" aria-label="Save word">
-              ${starredSet.has(wotd.no) ? STAR_FILLED_SVG : STAR_SVG}
-            </button>
-            <button class="speak-btn" id="wotdSpeak" aria-label="Pronounce word">${SPEAKER_SVG}</button>
-          </div>
-        </div>
-        <div class="wotd-bn">${esc(wotd.bn)}</div>
-        <div class="syn-ant-row">
-          ${wotd.syn ? `<span class="tag tag-syn">Syn: ${esc(wotd.syn)}</span>` : ''}
-          ${wotd.ant ? `<span class="tag tag-ant">Ant: ${esc(wotd.ant)}</span>` : ''}
-        </div>
-        ${renderNuanceBoxHTML(wotd, true)}
-        <button class="deep-btn" data-deep="${wotd.no}" style="margin-top:10px;">📖 Open Full Lesson</button>
-      </div>
-
-      <div class="section-header">
-        <span class="section-title">Daily Method (প্রতিদিনের নিয়ম)</span>
-      </div>
-      <div class="card" style="font-size:0.86rem;color:var(--text-muted);line-height:1.6;">
-        ১) প্রতিদিন ১টি lesson-এর ২০টি শব্দ পড়ুন।<br/>
-        ২) Lesson-এ <strong>"Hide Bangla"</strong> চালু করে নিজে অর্থ বলার চেষ্টা করুন।<br/>
-        ৩) <strong>Flashcards</strong> ও <strong>Quiz</strong> দিয়ে revision দিন।
-      </div>
     `;
+
+    mainEl.querySelectorAll('[data-wotd-speak]').forEach((b) => {
+      b.onclick = () => speak(b.dataset.wotdSpeak);
+    });
+    const saveBtn = document.getElementById('wotdSaveBtn');
+    if (saveBtn) saveBtn.onclick = () => { toggleStar(wotd.no); renderHome(); };
+    const knowBtn = document.getElementById('wotdKnowBtn');
+    if (knowBtn) knowBtn.onclick = () => { toggleMastered(wotd.no); renderHome(); };
 
     document.getElementById('homeAllLessons').onclick = () => goTab('lessons');
     document.getElementById('homeContinueCard').onclick = () => goTab('lessons', { lessonId: lastLesson.id });
@@ -1267,12 +1326,27 @@
 
   let ddCurrentWord = null;
   let ddAnswers = {};
+  let ddSubmitted = false;
+  let ddReviewOnly = false;
+
+  function setSrsLevel(no, level, days) {
+    if (!state.srs) state.srs = {};
+    state.srs[String(no)] = {
+      level,
+      nextReview: Date.now() + days * 86400000,
+      updatedAt: Date.now()
+    };
+    if (level === 'mastered') masteredSet.add(no);
+    saveState();
+  }
 
   function openDeepDive(no) {
     const w = WORD_BY_NO.get(no);
     if (!w) return;
     ddCurrentWord = w;
     ddAnswers = {};
+    ddSubmitted = false;
+    ddReviewOnly = false;
     const curated = CURATED_DEEP_DIVE[w.word.toLowerCase()];
     const dd = curated || buildAutoDeepDive(w);
     renderDeepDive(w, dd, !!curated);
@@ -1281,10 +1355,17 @@
 
   function renderDeepDive(w, dd, isCurated) {
     ddTitle.textContent = w.word;
-    ddSub.textContent = `#${w.no} • ${w.pron} • ${isCurated ? 'Full Masterclass' : 'Quick Deep Dive'}`;
+    ddSub.textContent = `#${w.no} • ${w.pron}${dd.ipa ? ` • ${dd.ipa}` : ''} • ${isCurated ? 'Full 10-Section Lesson' : 'Quick Deep Dive'}`;
     const totalQ = dd.quiz.length;
-    const score = dd.quiz.reduce((acc, q, idx) => acc + (ddAnswers[idx] === q.ans ? 1 : 0), 0);
+    const score = ddSubmitted ? dd.quiz.reduce((acc, q, idx) => acc + (ddAnswers[idx] === q.ans ? 1 : 0), 0) : 0;
+    const pct = ddSubmitted ? Math.round((score / totalQ) * 100) : 0;
     const userSent = (state.userSentences && state.userSentences[String(w.no)]) || '';
+    const srsEntry = (state.srs && state.srs[String(w.no)]) || null;
+
+    const everydayRows = dd.everydayExamples || (dd.examples || []).map((ex) => ({ type: '💬', en: ex.en, bn: ex.bn }));
+    const visibleQuiz = ddReviewOnly && ddSubmitted
+      ? dd.quiz.map((q, qi) => ({ q, qi })).filter(({ q, qi }) => ddAnswers[qi] !== q.ans)
+      : dd.quiz.map((q, qi) => ({ q, qi }));
 
     ddContent.innerHTML = `
       <div class="dd-hero">
@@ -1299,29 +1380,57 @@
       ${renderNuanceBoxHTML(w, true)}
 
       <div class="dd-sec">
-        <div class="dd-sec-title"><span class="dd-num">1</span>${esc(dd.logic.title)}</div>
+        <div class="dd-sec-title"><span class="dd-num">01</span>${esc(dd.logic.title)}</div>
         <div class="dd-logic-box">
+          ${dd.logic.story ? `<p style="margin-bottom:6px;">${esc(dd.logic.story)}</p>` : ''}
+          ${dd.logic.flow ? `<div class="dd-flow-pill">${esc(dd.logic.flow)}</div>` : ''}
           <div><strong>${esc(dd.logic.exampleEn)}</strong></div>
           <div class="bn">${esc(dd.logic.exampleBn)}</div>
-          <div style="margin-top:6px;font-size:0.82rem;color:var(--text-muted);">Same as: <em>${esc(dd.logic.sameAs)}</em></div>
           <div style="margin-top:6px;font-weight:800;color:var(--primary);">${esc(dd.logic.takeaway)}</div>
         </div>
       </div>
 
+      ${dd.wordForms ? `
+        <div class="dd-sec">
+          <div class="dd-sec-title"><span class="dd-num">02</span>Word Forms</div>
+          <table class="dd-table">
+            <thead><tr><th>Form</th><th>Word</th><th>বাংলা অর্থ</th></tr></thead>
+            <tbody>
+              ${dd.wordForms.map((f) => `<tr><td>${esc(f.form)}</td><td><strong>${esc(f.word)}</strong></td><td>${esc(f.bn)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : ''}
+
+      ${dd.collocations ? `
+        <div class="dd-sec">
+          <div class="dd-sec-title"><span class="dd-num">03</span>Common Collocations</div>
+          <table class="dd-table">
+            <thead><tr><th>English</th><th>বাংলা</th></tr></thead>
+            <tbody>
+              ${dd.collocations.map((c) => `<tr><td><strong>${esc(c.en)}</strong></td><td>${esc(c.bn)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : ''}
+
       <div class="dd-sec">
-        <div class="dd-sec-title"><span class="dd-num">2</span>Everyday examples</div>
+        <div class="dd-sec-title"><span class="dd-num">${dd.wordForms ? '04' : '02'}</span>Everyday Examples</div>
         <table class="dd-table">
-          <thead><tr><th>English</th><th>Bengali</th></tr></thead>
+          <thead><tr><th>Type</th><th>English &amp; Bengali</th></tr></thead>
           <tbody>
-            ${dd.examples.map((ex) => `
+            ${everydayRows.map((ex) => `
               <tr>
+                <td style="white-space:nowrap;font-weight:700;font-size:0.76rem;">${esc(ex.type)}</td>
                 <td>
                   <div style="display:flex;gap:6px;align-items:flex-start;">
                     <button class="sent-speak-mini" data-ddspeak="${esc(ex.en)}" aria-label="Listen">${SPEAKER_SVG}</button>
-                    <span>${esc(ex.en)}</span>
+                    <div>
+                      <div style="font-weight:700;">${esc(ex.en)}</div>
+                      <div style="color:var(--text-muted);font-size:0.8rem;margin-top:2px;">${esc(ex.bn)}</div>
+                    </div>
                   </div>
                 </td>
-                <td style="color:var(--text-muted);font-weight:600;">${esc(ex.bn)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -1329,16 +1438,36 @@
       </div>
 
       <div class="dd-sec">
-        <div class="dd-sec-title"><span class="dd-num">3</span>Sentence structure</div>
-        <div class="dd-pattern">${esc(dd.structure.pattern)}</div>
-        <ul style="padding-left:18px;font-size:0.84rem;line-height:1.55;">
-          ${dd.structure.items.map((it) => `<li>${esc(it)}</li>`).join('')}
-        </ul>
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">${esc(dd.structure.note)}</div>
+        <div class="dd-sec-title"><span class="dd-num">${dd.wordForms ? '05' : '03'}</span>Sentence Structure</div>
+        ${dd.structures ? dd.structures.map((st) => `
+          <div class="dd-struct-card">
+            <div class="st-lbl">${esc(st.label)}</div>
+            <div class="st-fml">${esc(st.formula)}</div>
+            <div class="st-ex">${esc(st.example)}</div>
+          </div>
+        `).join('') : `
+          <div class="dd-pattern">${esc(dd.structure.pattern)}</div>
+          <ul style="padding-left:18px;font-size:0.84rem;line-height:1.55;">
+            ${dd.structure.items.map((it) => `<li>${esc(it)}</li>`).join('')}
+          </ul>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">${esc(dd.structure.note)}</div>
+        `}
       </div>
 
+      ${dd.similarWords ? `
+        <div class="dd-sec">
+          <div class="dd-sec-title"><span class="dd-num">06</span>Similar Words &amp; Differences ⭐</div>
+          <table class="dd-table">
+            <thead><tr><th>Word</th><th>Meaning</th><th>Usage</th></tr></thead>
+            <tbody>
+              ${dd.similarWords.map((sw) => `<tr><td><strong>${esc(sw.word)}</strong></td><td>${esc(sw.bn)}</td><td>${esc(sw.usage)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : ''}
+
       <div class="dd-sec">
-        <div class="dd-sec-title"><span class="dd-num">4</span>Common mistakes</div>
+        <div class="dd-sec-title"><span class="dd-num">${dd.wordForms ? '07' : '04'}</span>Common Mistakes</div>
         ${dd.mistakes.map((m) => `
           <div class="dd-mistake">
             <div class="dd-wrong">✗ ${esc(m.wrong)}</div>
@@ -1348,43 +1477,73 @@
         `).join('')}
       </div>
 
+      <div class="dd-trick-yellow">
+        <strong>${dd.wordForms ? '08. ' : ''}💡 Memory Trick:</strong> ${esc(dd.trick)}<br/>
+        <div style="margin-top:5px;"><em>${esc(dd.trickExample)}</em></div>
+      </div>
+
       <div class="dd-sec">
-        <div class="dd-sec-title"><span class="dd-num">5</span>Practice yourself</div>
+        <div class="dd-sec-title"><span class="dd-num">${dd.wordForms ? '09' : '05'}</span>Practice Yourself</div>
         <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">${esc(dd.quizInstruction)}</div>
-        ${dd.quiz.map((q, qi) => `
-          <div class="dd-q-item">
-            <div class="dd-q-text">${qi + 1}. ${esc(q.q)}</div>
-            <div class="dd-q-opts">
-              ${q.opts.map((opt, oi) => {
-                const answered = ddAnswers[qi] !== undefined;
-                const chosen = ddAnswers[qi] === oi;
-                let cls = '';
-                if (answered && oi === q.ans) cls = 'correct';
-                else if (chosen && oi !== q.ans) cls = 'wrong';
-                return `<button class="dd-q-btn ${cls}" data-ddq="${qi}" data-ddo="${oi}" ${answered ? 'disabled' : ''}>${esc(opt)}</button>`;
-              }).join('')}
+        ${visibleQuiz.length === 0 ? `<div class="own-sent-saved">🎉 সব প্রশ্নের উত্তর সঠিক হয়েছে! কোনো ভুল নেই।</div>` : visibleQuiz.map(({ q, qi }) => {
+          const chosen = ddAnswers[qi];
+          const isWrong = ddSubmitted && chosen !== q.ans;
+          return `
+            <div class="dd-q-item">
+              ${q.type ? `<div style="font-size:0.7rem;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:2px;">Q${qi + 1}. ${esc(q.type)}</div>` : ''}
+              <div class="dd-q-text">${esc(q.q)}</div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                ${q.opts.map((opt, oi) => {
+                  let cls = '';
+                  if (ddSubmitted) {
+                    if (oi === q.ans) cls = 'correct';
+                    else if (chosen === oi) cls = 'wrong';
+                  } else if (chosen === oi) {
+                    cls = 'selected';
+                  }
+                  const dot = ddSubmitted ? (oi === q.ans ? '✓' : (chosen === oi ? '✗' : '○')) : (chosen === oi ? '●' : '○');
+                  return `<button type="button" class="dd-radio-opt ${cls}" data-ddq="${qi}" data-ddo="${oi}" ${ddSubmitted ? 'disabled' : ''}><span>${dot}</span><span>${esc(opt)}</span></button>`;
+                }).join('')}
+              </div>
+              ${isWrong && q.why ? `<div class="dd-q-why">💡 ${esc(q.why)}</div>` : ''}
             </div>
-          </div>
-        `).join('')}
-        <div class="dd-score-bar">
-          <span>Score: ${score} / ${totalQ}</span>
-          <button class="btn btn-sm btn-outline" id="ddRetryQuiz">Try again</button>
-        </div>
-      </div>
+          `;
+        }).join('')}
 
-      <div class="dd-trick">
-        <strong>💡 Easy trick:</strong> ${esc(dd.trick)}<br/>
-        <div style="margin-top:6px;"><em>For example: ${esc(dd.trickExample)}</em></div>
+        ${!ddSubmitted
+          ? `<button class="btn btn-primary btn-full" id="ddSubmitQuiz" style="margin-top:8px;">Submit Answer</button>`
+          : `<div class="dd-score-bar" style="flex-direction:column;align-items:stretch;gap:8px;">
+               <div style="display:flex;justify-content:space-between;align-items:center;">
+                 <span>🏆 Your Score — ${score}/${totalQ}</span>
+                 <span style="color:var(--primary);">Progress ${pct}%</span>
+               </div>
+               <div class="progress-bar" style="margin:0;"><div class="progress-fill" style="width:${pct}%"></div></div>
+               <div style="display:flex;gap:8px;">
+                 <button class="btn btn-sm btn-outline btn-full" id="ddRetryQuiz">Try Again</button>
+                 <button class="btn btn-sm btn-primary btn-full" id="ddReviewMistakes">${ddReviewOnly ? 'Show All' : 'Review Mistakes'}</button>
+               </div>
+             </div>`
+        }
       </div>
 
       <div class="dd-sec">
-        <div class="dd-sec-title">✍️ Write your own sentence</div>
+        <div class="dd-sec-title"><span class="dd-num">${dd.wordForms ? '10' : '06'}</span>✍️ Write Your Own Sentence</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">Use <strong>${esc(w.word)}</strong> in your own sentence.</div>
         ${userSent ? `<div class="own-sent-saved" style="margin-bottom:6px;">✅ Saved: ${esc(userSent)}</div>` : ''}
         <div class="own-sent-box">
-          <input type="text" id="ddOwnInput" placeholder="Write a sentence with “${esc(w.word)}”..." value="${esc(userSent)}" />
-          <button class="btn btn-sm btn-primary" id="ddOwnSave">Check &amp; Save</button>
+          <input type="text" id="ddOwnInput" placeholder="Type your sentence here..." value="${esc(userSent)}" />
+          <button class="btn btn-sm btn-primary" id="ddOwnSave">Check My Sentence</button>
         </div>
         <div id="ddOwnFeedback" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="dd-sec">
+        <div class="dd-sec-title">🔄 Save Learning Progress (Spaced Repetition)</div>
+        <div class="srs-grid">
+          <button type="button" class="srs-btn diff ${srsEntry && srsEntry.level === 'difficult' ? 'active' : ''}" data-srs="difficult" data-days="1">🔴 Difficult<small>আগামীকাল</small></button>
+          <button type="button" class="srs-btn learn ${srsEntry && srsEntry.level === 'learning' ? 'active' : ''}" data-srs="learning" data-days="3">🟡 Learning<small>৩ দিন পর</small></button>
+          <button type="button" class="srs-btn mast ${srsEntry && srsEntry.level === 'mastered' ? 'active' : ''}" data-srs="mastered" data-days="7">🟢 Mastered<small>৭ দিন পর</small></button>
+        </div>
       </div>
     `;
 
@@ -1394,21 +1553,41 @@
     });
     ddContent.querySelectorAll('[data-ddq]').forEach((b) => {
       b.onclick = () => {
-        const qi = Number(b.dataset.ddq);
-        const oi = Number(b.dataset.ddo);
-        ddAnswers[qi] = oi;
-        if (oi === dd.quiz[qi].ans) {
-          showToast('Correct! ✓');
-        } else {
-          showToast('Not quite — check the green answer');
-        }
+        if (ddSubmitted) return;
+        ddAnswers[Number(b.dataset.ddq)] = Number(b.dataset.ddo);
         renderDeepDive(w, dd, isCurated);
       };
     });
-    document.getElementById('ddRetryQuiz').onclick = () => {
-      ddAnswers = {};
+    const subBtn = document.getElementById('ddSubmitQuiz');
+    if (subBtn) subBtn.onclick = () => {
+      ddSubmitted = true;
+      const sc = dd.quiz.reduce((acc, q, idx) => acc + (ddAnswers[idx] === q.ans ? 1 : 0), 0);
+      state.quizAttemptTotal += dd.quiz.length;
+      state.quizCorrectTotal += sc;
+      saveState();
       renderDeepDive(w, dd, isCurated);
     };
+    const retryBtn = document.getElementById('ddRetryQuiz');
+    if (retryBtn) retryBtn.onclick = () => {
+      ddAnswers = {};
+      ddSubmitted = false;
+      ddReviewOnly = false;
+      renderDeepDive(w, dd, isCurated);
+    };
+    const revBtn = document.getElementById('ddReviewMistakes');
+    if (revBtn) revBtn.onclick = () => {
+      ddReviewOnly = !ddReviewOnly;
+      renderDeepDive(w, dd, isCurated);
+    };
+    ddContent.querySelectorAll('[data-srs]').forEach((b) => {
+      b.onclick = () => {
+        const lvl = b.dataset.srs;
+        const days = Number(b.dataset.days);
+        setSrsLevel(w.no, lvl, days);
+        showToast(lvl === 'difficult' ? 'Marked Difficult — আগামীকাল রিভিশন!' : lvl === 'learning' ? 'Marked Learning — ৩ দিন পর রিভিশন!' : 'Marked Mastered — ৭ দিন পর রিভিশন! 🎉');
+        renderDeepDive(w, dd, isCurated);
+      };
+    });
 
     function checkOwnSentence(raw, targetWord) {
       const issues = [];

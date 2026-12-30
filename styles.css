@@ -1,22 +1,26 @@
 :root {
-  --bg: #F4F6FB;
+  --bg: #F8FAFC;
   --surface: #FFFFFF;
-  --surface-alt: #EEF1F8;
+  --surface-alt: #F1F5F9;
   --text: #0F172A;
   --text-muted: #64748B;
   --border: #E2E8F0;
   --primary: #4F46E5;
   --primary-soft: #EEF2FF;
   --primary-hover: #4338CA;
-  --emerald: #10B981;
+  --emerald: #047857;
   --emerald-soft: #ECFDF5;
-  --amber: #F59E0B;
+  --example-bg: #EFF6FF;
+  --example-border: #BFDBFE;
+  --trick-bg: #FEFCE8;
+  --trick-border: #FDE68A;
+  --amber: #D97706;
   --amber-soft: #FFFBEB;
-  --rose: #EF4444;
+  --rose: #DC2626;
   --rose-soft: #FEF2F2;
   --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
   --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
-  --radius: 18px;
+  --radius: 16px;
   --radius-sm: 12px;
   --nav-h: 68px;
   --header-h: 58px;
@@ -34,6 +38,10 @@ body.dark {
   --primary-hover: #818CF8;
   --emerald: #34D399;
   --emerald-soft: rgba(16, 185, 129, 0.16);
+  --example-bg: rgba(59, 130, 246, 0.12);
+  --example-border: rgba(96, 165, 250, 0.35);
+  --trick-bg: rgba(245, 158, 11, 0.14);
+  --trick-border: rgba(251, 191, 36, 0.38);
   --amber: #FBBF24;
   --amber-soft: rgba(245, 158, 11, 0.16);
   --rose: #F87171;
@@ -53,7 +61,7 @@ html, body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", Roboto, sans-serif;
+  font-family: "Inter", "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Bengali", Roboto, sans-serif;
   line-height: 1.45;
   overscroll-behavior-y: none;
 }
@@ -1565,6 +1573,293 @@ body.dark .toast {
 .nuance-compare strong {
   color: var(--emerald);
 }
+
+/* ===================================================
+   Final Design — Word of the Day, 10-Section Lesson & SRS
+   =================================================== */
+.wotd-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.wotd-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.wotd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.wotd-main-word {
+  font-size: clamp(2rem, 8vw, 2.5rem);
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.wotd-ipa {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.wotd-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.wotd-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.wotd-pill.pos { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.wotd-pill.lvl { background: var(--emerald-soft); color: var(--emerald); border-color: transparent; }
+
+.wotd-bn-big {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--emerald);
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+.syn-ant-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.sa-col {
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+}
+
+.sa-col.syn { background: var(--emerald-soft); border-color: rgba(4, 120, 87, 0.25); }
+.sa-col.ant { background: var(--rose-soft); border-color: rgba(220, 38, 38, 0.25); }
+
+.sa-col-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.sa-col.syn .sa-col-title { color: var(--emerald); }
+.sa-col.ant .sa-col-title { color: var(--rose); }
+
+.sa-col ul {
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.wotd-example-box {
+  background: var(--example-bg);
+  border: 1px solid var(--example-border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.wotd-ex-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--example-border);
+}
+
+.wotd-ex-item:last-child { border-bottom: none; padding-bottom: 0; }
+.wotd-ex-tag { font-size: 0.74rem; font-weight: 800; color: var(--primary); margin-bottom: 2px; }
+.wotd-ex-en { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+.wotd-ex-bn { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+
+.wotd-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Dashboard Mini Stats */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dash-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow);
+}
+
+.dash-stat .ds-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.dash-stat .ds-lbl {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* 10-Section Deep Dive Extras */
+.dd-flow-pill {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid rgba(79, 70, 229, 0.28);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-align: center;
+  margin: 8px 0;
+}
+
+.dd-trick-yellow {
+  background: var(--trick-bg);
+  border: 1.5px solid var(--trick-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.dd-struct-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--primary);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+}
+
+.dd-struct-card .st-lbl { font-size: 0.72rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+.dd-struct-card .st-fml { font-size: 0.88rem; font-weight: 800; color: var(--text); margin: 2px 0; }
+.dd-struct-card .st-ex { font-size: 0.82rem; color: var(--emerald); font-weight: 600; }
+
+.dd-radio-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dd-radio-opt.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.dd-radio-opt.correct {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.dd-radio-opt.wrong {
+  border-color: var(--rose);
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.dd-q-why {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--rose);
+  background: var(--rose-soft);
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+
+.dd-check-msg {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  padding: 8px 10px;
+  border-radius: 10px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.dd-check-msg.ok { background: var(--emerald-soft); color: var(--emerald); }
+.dd-check-msg.warn { background: var(--amber-soft); color: var(--amber); }
+
+/* SRS Buttons */
+.srs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.srs-btn {
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.srs-btn small { font-size: 0.66rem; font-weight: 600; opacity: 0.82; }
+.srs-btn.diff { border-color: rgba(220, 38, 38, 0.35); background: var(--rose-soft); color: var(--rose); }
+.srs-btn.learn { border-color: rgba(217, 119, 6, 0.35); background: var(--amber-soft); color: var(--amber); }
+.srs-btn.mast { border-color: rgba(4, 120, 87, 0.35); background: var(--emerald-soft); color: var(--emerald); }
+.srs-btn.active { box-shadow: 0 0 0 2px var(--primary); }
+
 
 
 
