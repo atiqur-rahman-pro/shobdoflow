@@ -267,7 +267,7 @@
         backBtn.classList.remove('hidden');
         renderLessonDetail(l);
       } else {
-        headerTitle.textContent = '75 Lessons';
+        headerTitle.textContent = '100 Lessons';
         renderLessonsList();
       }
     } else if (currentTab === 'cards') {
@@ -351,7 +351,7 @@
           <div class="hero-sub">${state.todayCount >= goal ? 'Goal completed! Keep going! 🎉' : `Learn ${goal - state.todayCount} more to hit today's goal`}</div>
           <div class="hero-badges">
             <span class="hero-badge">🔥 ${state.streak} day streak</span>
-            <span class="hero-badge">📚 ${masteredCount}/1,500</span>
+            <span class="hero-badge">📚 ${masteredCount}/2,000</span>
           </div>
         </div>
         <div class="ring-wrap">
@@ -436,7 +436,7 @@
 
       <div class="section-header">
         <span class="section-title">Continue Learning</span>
-        <button class="section-link" id="homeAllLessons">All 75 lessons →</button>
+        <button class="section-link" id="homeAllLessons">All 100 lessons →</button>
       </div>
       <div class="lesson-card" id="homeContinueCard">
         <div class="lesson-num ${lp.done === lp.total ? 'done' : ''}">${String(lastLesson.id).padStart(2, '0')}</div>
@@ -465,7 +465,7 @@
         </button>
         <button class="action-tile" id="qaSearch">
           <div class="action-emoji" style="background:var(--rose-soft);color:var(--rose);">🔎</div>
-          <strong>Search 1,500</strong>
+          <strong>Search 2,000</strong>
           <span>English or Bangla</span>
         </button>
       </div>
@@ -951,7 +951,7 @@
           <div class="setting-label" style="margin-bottom:8px;">Word Scope</div>
           <div class="chips-scroll">
             <button class="chip ${quizScope === 'lesson' ? 'active' : ''}" data-qscope="lesson">Single Lesson</button>
-            <button class="chip ${quizScope === 'all' ? 'active' : ''}" data-qscope="all">All 1,500 Words</button>
+            <button class="chip ${quizScope === 'all' ? 'active' : ''}" data-qscope="all">All 2,000 Words</button>
             <button class="chip ${quizScope === 'starred' ? 'active' : ''}" data-qscope="starred">Saved (${starredSet.size})</button>
           </div>
 
@@ -1154,7 +1154,7 @@
         <input id="searchInput" type="search" placeholder="Search English, বাংলা, synonym..." value="${esc(searchQuery)}" />
       </div>
       <div class="chips-scroll">
-        <button class="chip ${searchFilter === 'all' ? 'active' : ''}" data-sf="all">All (1,500)</button>
+        <button class="chip ${searchFilter === 'all' ? 'active' : ''}" data-sf="all">All (2,000)</button>
         <button class="chip ${searchFilter === 'starred' ? 'active' : ''}" data-sf="starred">Saved (${starredSet.size})</button>
         <button class="chip ${searchFilter === 'mastered' ? 'active' : ''}" data-sf="mastered">Mastered (${masteredSet.size})</button>
         <button class="chip ${searchFilter === 'unmastered' ? 'active' : ''}" data-sf="unmastered">To Learn</button>
@@ -1747,7 +1747,7 @@
     }
     const shown = matches.slice(0, 25);
     gsResults.innerHTML =
-      `<div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;padding:2px 8px 6px;">Found ${matches.length} word${matches.length === 1 ? '' : 's'} across all 75 lessons</div>` +
+      `<div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;padding:2px 8px 6px;">Found ${matches.length} word${matches.length === 1 ? '' : 's'} across all 100 lessons</div>` +
       shown.map((w) => `
         <div class="gs-item" data-gs-open="${w.no}">
           <div style="min-width:0;flex:1;">

@@ -1,5 +1,5 @@
 // Hand-crafted Deep Dive Lessons for high-frequency & tricky English words.
-// Every other word in the 1,500-word list automatically gets a full 6-section
+// Every other word in the 2,000-word list automatically gets a full deep dive lesson + quiz.
 // Deep Dive lesson + interactive 5-question quiz generated from data.js & sentences.js.
 window.CURATED_DEEP_DIVE = {
   abolish: {
@@ -182,7 +182,7 @@ window.CURATED_DEEP_DIVE = {
       { q: 'Take a jacket ___ it feels cold.', opts: ['If', 'Unless'], ans: 0 }
     ],
     trick: 'যখনই মনে হবে “যদি এটা হয়, তাহলে ওটা হবে”, তখনই if ব্যবহার করুন।',
-    trickExample: 'If I learn 20 words a day, I will master 1,500 words soon.'
+    trickExample: 'If I learn 20 words a day, I will master 2,000 words soon.'
   },
 
   because: {

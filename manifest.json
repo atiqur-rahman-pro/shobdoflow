@@ -1,7 +1,7 @@
 {
   "name": "ShobdoFlow — 2,000 English Words",
   "short_name": "ShobdoFlow",
-  "description": "Easy everyday English learning app with Bangla meanings, pronunciation, flashcards, and quizzes for 1,500 essential words.",
+  "description": "Easy everyday English learning app with Bangla meanings, pronunciation, flashcards, and quizzes for 2,000 essential words.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
