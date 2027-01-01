@@ -2,6 +2,13 @@
 window.renderNewsSection = function renderNewsSection(mainEl, { esc, speak, openDeepDive, ALL_WORDS, showToast }) {
   const NEWS_ITEMS = [
     {
+      paper: 'The Daily Star', flag: '🇧🇩', category: 'Bangladesh',
+      url: 'https://www.thedailystar.net/',
+      headline: 'Bangladesh expands digital skills programmes to help young graduates secure global jobs.',
+      summary: 'Industry leaders note that practical English communication and modern tech training strengthen career opportunities.',
+      vocab: ['expand', 'practical', 'secure', 'strengthen', 'opportunity']
+    },
+    {
       paper: 'BBC News', flag: '🇬🇧', category: 'World & Tech',
       url: 'https://www.bbc.com/news',
       headline: 'Global cities expand solar power grids to abolish peak-hour blackouts.',
@@ -97,7 +104,7 @@ window.renderNewsSection = function renderNewsSection(mainEl, { esc, speak, open
           `).join('')}
         </div>
 
-        <aside class="card news-vocab-panel">
+        <aside id="newsVocabPanel" class="card news-vocab-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
             <span class="wotd-badge">${active.flag || '📰'} ${esc(active.paper)}</span>
             <button class="speak-btn" id="newsSpeakBtn" aria-label="Read headline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg></button>
@@ -124,7 +131,13 @@ window.renderNewsSection = function renderNewsSection(mainEl, { esc, speak, open
     `;
 
     mainEl.querySelectorAll('[data-nidx]').forEach((b) => {
-      b.onclick = () => renderCards(items, Number(b.dataset.nidx));
+      b.onclick = () => {
+        renderCards(items, Number(b.dataset.nidx));
+        const panel = document.getElementById('newsVocabPanel');
+        if (panel) {
+          setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+        }
+      };
     });
     mainEl.querySelectorAll('[data-ndeep]').forEach((b) => {
       b.onclick = () => openDeepDive(Number(b.dataset.ndeep));
