@@ -276,6 +276,16 @@
     } else if (currentTab === 'quiz') {
       headerTitle.textContent = 'Quiz';
       renderQuiz();
+    } else if (currentTab === 'write') {
+      headerTitle.textContent = 'Writing Practice';
+      if (typeof window.renderWritingSection === 'function') {
+        window.renderWritingSection(mainEl, { esc, speak, showToast });
+      }
+    } else if (currentTab === 'news') {
+      headerTitle.textContent = 'World Newspapers';
+      if (typeof window.renderNewsSection === 'function') {
+        window.renderNewsSection(mainEl, { esc, speak, openDeepDive, ALL_WORDS, showToast });
+      }
     } else if (currentTab === 'search') {
       headerTitle.textContent = 'Dictionary';
       renderSearch();
@@ -329,10 +339,14 @@
     const accuracy = state.quizAttemptTotal > 0 ? Math.round((state.quizCorrectTotal / state.quizAttemptTotal) * 100) : 0;
     const dueCount = getDueRevisionCount();
 
-    // Showcase abolish (#818) & curated words first, rotating daily
-    const showcaseOrder = ['abolish', 'unless', 'if', 'because', 'although', 'however', 'therefore'];
-    const showcaseWord = showcaseOrder.map((k) => ALL_WORDS.find((x) => x.word.toLowerCase() === k)).find(Boolean);
-    const wotd = showcaseWord || ALL_WORDS[0];
+    // Word of the Day — rotates automatically EVERY 24h at exactly 12:00 AM Bangladesh Time (UTC+6)
+    const bdOffsetMs = 6 * 3600 * 1000;
+    const bdDayIndex = Math.floor((Date.now() + bdOffsetMs) / 86400000);
+    const curatedWotdPool = ['abolish', 'unless', 'if', 'because', 'although', 'however', 'therefore', 'hoard', 'stockpile']
+      .map((k) => ALL_WORDS.find((x) => x.word.toLowerCase() === k))
+      .filter(Boolean);
+    const wotdPool = curatedWotdPool.length ? [...curatedWotdPool, ...ALL_WORDS.filter((x) => !curatedWotdPool.includes(x))] : ALL_WORDS;
+    const wotd = wotdPool[((bdDayIndex % wotdPool.length) + wotdPool.length) % wotdPool.length] || ALL_WORDS[0];
     const wdd = (CURATED_DEEP_DIVE && CURATED_DEEP_DIVE[wotd.word.toLowerCase()]) || null;
     const lastLesson = LESSONS.find((l) => l.id === state.lastLessonId) || LESSONS[0];
     const lp = getLessonProgress(lastLesson);
@@ -373,6 +387,7 @@
 
       <div class="section-header">
         <span class="section-title">🌟 Word of the Day</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">Changes 12:00 AM BD</span>
       </div>
       <div class="wotd-card">
         <div class="wotd-header-row">
@@ -468,6 +483,16 @@
           <strong>Search 2,000</strong>
           <span>English or Bangla</span>
         </button>
+        <button class="action-tile" id="qaWrite">
+          <div class="action-emoji" style="background:var(--primary-soft);color:var(--primary);">✍️</div>
+          <strong>Writing Lab</strong>
+          <span>Find grammar mistakes</span>
+        </button>
+        <button class="action-tile" id="qaNews">
+          <div class="action-emoji" style="background:var(--emerald-soft);color:var(--emerald);">📰</div>
+          <strong>Newspapers</strong>
+          <span>Headlines &amp; vocab</span>
+        </button>
       </div>
     `;
 
@@ -501,6 +526,10 @@
       searchFilter = 'all';
       goTab('search');
     };
+    const qaWrite = document.getElementById('qaWrite');
+    if (qaWrite) qaWrite.onclick = () => goTab('write');
+    const qaNews = document.getElementById('qaNews');
+    if (qaNews) qaNews.onclick = () => goTab('news');
     document.getElementById('wotdSpeak').onclick = () => speak(wotd.word);
     document.getElementById('wotdStar').onclick = () => {
       toggleStar(wotd.no);

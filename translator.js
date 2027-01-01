@@ -9,6 +9,7 @@
 // ══════════════════════════════════════════════════════════════════
 (function () {
   const TARGETS = [
+    { code: 'bn',    label: 'Bangla (বাংলা)',    flag: '🇧🇩', speech: 'bn-BD' },
     { code: 'en',    label: 'English',           flag: '🇺🇸', speech: 'en-US' },
     { code: 'zh-CN', label: 'Chinese (中文)',     flag: '🇨🇳', speech: 'zh-CN' },
     { code: 'ja',    label: 'Japanese (日本語)',  flag: '🇯🇵', speech: 'ja-JP' },
@@ -18,7 +19,7 @@
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   let isListening = false;
-  let selectedCodes = ['en', 'zh-CN', 'ja', 'ar'];
+  let selectedCodes = ['bn', 'en', 'zh-CN', 'ja', 'ar'];
   let translateTimer = null;
   let lastQuery = '';
 
