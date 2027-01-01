@@ -1382,6 +1382,134 @@
     deepDiveModal.classList.remove('hidden');
   }
 
+  // Dictionary-style Extra Examples (5 fresh sentences) + Usage Patterns for ALL 2,000 words
+  function buildUsageAndPatterns(w) {
+    const word = w.word;
+    const wl = word.toLowerCase();
+    const CURATED_PATTERNS = {
+      implement: {
+        examples: [
+          'The office hopes to implement the updated schedule before Monday.',
+          'Our team worked hard to implement a smoother booking process.',
+          'Some rules sound great on paper but prove tricky to implement.',
+          'Schools have widely implemented digital attendance tools this year.',
+          'If we implement this change properly, everyone will save time.'
+        ],
+        adverbs: ['properly', 'fully', 'correctly', 'widely', 'effectively'],
+        verbs: ['decide to', 'agree to', 'plan to', 'try to', 'fail to'],
+        phrases: ['easily implemented', 'poorly implemented', 'successfully implemented']
+      },
+      abolish: {
+        examples: [
+          'Students asked the council to abolish the late-arrival penalty.',
+          'The board voted to abolish outdated paperwork across departments.',
+          'Many countries took decades to abolish unfair trade barriers.',
+          'Critics argue the fee should be abolished rather than reduced.',
+          'Will the new committee actually abolish that rule this summer?'
+        ],
+        adverbs: ['completely', 'officially', 'gradually', 'formally'],
+        verbs: ['vote to', 'decide to', 'refuse to', 'demand to'],
+        phrases: ['completely abolished', 'officially abolished', 'long abolished']
+      }
+    };
+
+    if (CURATED_PATTERNS[wl]) return CURATED_PATTERNS[wl];
+
+    const synHint = w.syn ? ` (close to “${w.syn}”)` : '';
+    const isAdv = wl.endsWith('ly') && wl.length > 4;
+    const isIng = wl.endsWith('ing') && wl.length > 4;
+    const isEd = wl.endsWith('ed') && wl.length > 4;
+    const isNoun = /(tion|sion|ment|ness|ity|ance|ence|ship)$/.test(wl);
+
+    if (isAdv) {
+      return {
+        examples: [
+          `She explained the final step ${wl} so everyone could follow.`,
+          `The project progressed ${wl} once the schedule was clear.`,
+          `Please review each answer ${wl} before submitting your work.`,
+          `Local teams responded ${wl} to the sudden change in weather.`,
+          `Speaking ${wl} helps listeners trust your message.`
+        ],
+        adverbs: ['very', 'quite', 'more', 'too'],
+        verbs: ['act', 'speak', 'work', 'respond', 'handle'],
+        phrases: [`${wl} done`, `${wl} managed`, `used ${wl}`]
+      };
+    }
+    if (isNoun) {
+      return {
+        examples: [
+          `Strong ${wl} makes everyday teamwork much easier.`,
+          `The teacher highlighted the value of ${wl}${synHint}.`,
+          `Good ${wl} often takes steady practice and patience.`,
+          `Without clear ${wl}, even simple plans can slow down.`,
+          `They measured how ${wl} improved results over six months.`
+        ],
+        adverbs: ['strong', 'clear', 'real', 'steady', 'full'],
+        verbs: ['build', 'show', 'improve', 'require', 'lack'],
+        phrases: [`lack of ${wl}`, `sense of ${wl}`, `level of ${wl}`]
+      };
+    }
+    if (isIng || isEd) {
+      return {
+        examples: [
+          `Many readers found the ${wl} approach easy to understand.`,
+          `A ${wl} response can make a big difference in tense moments.`,
+          `Our group stayed focused on the ${wl} parts of the task.`,
+          `Experts say a ${wl} plan saves both time and energy.`,
+          `Do you think this ${wl} method works better for beginners?`
+        ],
+        adverbs: ['very', 'really', 'highly', 'fairly', 'widely'],
+        verbs: ['seem', 'become', 'remain', 'feel', 'look'],
+        phrases: [`${wl} result`, `${wl} system`, `widely ${wl}`]
+      };
+    }
+    return {
+      examples: [
+        `Try to ${wl} carefully when handling an important task.`,
+        `Good habits make it easier to ${wl}${synHint} every day.`,
+        `The manager explained how to ${wl} without wasting time.`,
+        `We need to ${wl} properly before the final deadline arrives.`,
+        `How would you ${wl} this in a simple real-life situation?`
+      ],
+      adverbs: ['properly', 'clearly', 'quickly', 'carefully', 'easily'],
+      verbs: ['decide to', 'try to', 'learn to', 'need to', 'agree to'],
+      phrases: [`easy to ${wl}`, `hard to ${wl}`, `ready to ${wl}`]
+    };
+  }
+
+  function renderUsagePatternsHTML(w) {
+    const up = buildUsageAndPatterns(w);
+    return `
+      <div class="dd-sec">
+        <div class="dd-sec-title">➕ Extra Examples (5)</div>
+        <div class="ex-extra-list">
+          ${up.examples.map((ex, i) => `
+            <div class="ex-extra-item">
+              <span><strong>${i + 1}.</strong> ${esc(ex)}</span>
+              <button class="sent-speak-mini" data-ddspeak="${esc(ex)}" aria-label="Listen">${SPEAKER_SVG}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="dd-sec">
+        <div class="dd-sec-title">🧩 Usage Patterns &amp; Collocations</div>
+        <div class="coll-group">
+          <div class="coll-label">Adverb / Modifier</div>
+          <div class="coll-chips">${up.adverbs.map((x) => `<span class="coll-chip">${esc(x)}</span>`).join('')}</div>
+        </div>
+        <div class="coll-group">
+          <div class="coll-label">Verb + ${esc(w.word)}</div>
+          <div class="coll-chips">${up.verbs.map((x) => `<span class="coll-chip">${esc(x)} <strong>${esc(w.word)}</strong></span>`).join('')}</div>
+        </div>
+        <div class="coll-group">
+          <div class="coll-label">Common Phrases</div>
+          <div class="coll-chips">${up.phrases.map((x) => `<span class="coll-chip">${esc(x)}</span>`).join('')}</div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderDeepDive(w, dd, isCurated) {
     ddTitle.textContent = w.word;
     ddSub.textContent = `#${w.no} • ${w.pron}${dd.ipa ? ` • ${dd.ipa}` : ''} • ${isCurated ? 'Full 10-Section Lesson' : 'Quick Deep Dive'}`;
@@ -1510,6 +1638,8 @@
         <strong>${dd.wordForms ? '08. ' : ''}💡 Memory Trick:</strong> ${esc(dd.trick)}<br/>
         <div style="margin-top:5px;"><em>${esc(dd.trickExample)}</em></div>
       </div>
+
+      ${renderUsagePatternsHTML(w)}
 
       <div class="dd-sec">
         <div class="dd-sec-title"><span class="dd-num">${dd.wordForms ? '09' : '05'}</span>Practice Yourself</div>
