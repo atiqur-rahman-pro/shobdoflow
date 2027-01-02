@@ -342,7 +342,7 @@
     // Word of the Day — rotates automatically EVERY 24h at exactly 12:00 AM Bangladesh Time (UTC+6)
     const bdOffsetMs = 6 * 3600 * 1000;
     const bdDayIndex = Math.floor((Date.now() + bdOffsetMs) / 86400000);
-    const curatedWotdPool = ['abolish', 'unless', 'if', 'because', 'although', 'however', 'therefore', 'hoard', 'stockpile']
+    const curatedWotdPool = ['abolish', 'ancient', 'unless', 'if', 'because', 'although', 'however', 'therefore', 'hoard', 'stockpile']
       .map((k) => ALL_WORDS.find((x) => x.word.toLowerCase() === k))
       .filter(Boolean);
     const wotdPool = curatedWotdPool.length ? [...curatedWotdPool, ...ALL_WORDS.filter((x) => !curatedWotdPool.includes(x))] : ALL_WORDS;
@@ -1382,10 +1382,80 @@
     deepDiveModal.classList.remove('hidden');
   }
 
+  // Accurate Part-of-Speech detector so we NEVER generate broken verb sentences for adjectives/nouns!
+  const KNOWN_ADJ = new Set([
+    'ancient','old','new','big','large','small','little','huge','enormous','tiny','wide','broad','narrow','tight','loose','thick','thin',
+    'sparse','straight','direct','tasty','delicious','tasteless','bland','fresh','hot','cold','chilly','warm','mild','cool','wet','damp','dry',
+    'hungry','full','soft','hard','tough','clean','spotless','dirty','filthy','neat','tidy','messy','quiet','silent','noisy','loud','bright',
+    'sunny','dark','dim','comfortable','cosy','uncomfortable','unpleasant','cheap','inexpensive','expensive','costly','genuine','real','fake','false',
+    'available','obtainable','unavailable','near','close','far','distant','fast','quick','slow','sluggish','safe','secure','dangerous','risky',
+    'crowded','packed','empty','vacant','early','late','fit','sick','ill','strong','powerful','weak','feeble','awake','alert','asleep',
+    'energetic','active','tired','exhausted','well','fine','unwell','poorly','happy','glad','sad','unhappy','excited','thrilled','bored',
+    'calm','relaxed','nervous','anxious','hopeful','optimistic','pessimistic','hopeless','pleased','satisfied','disappointed','kind','caring',
+    'heartless','polite','courteous','rude','impolite','friendly','welcoming','hostile','unfriendly','honest','truthful','dishonest','deceitful',
+    'generous','brave','bold','timid','fearful','clever','smart','silly','foolish','patient','tolerant','impatient','intolerant','humble','modest',
+    'proud','arrogant','cheerful','lively','gloomy','miserable','clear','cloudless','cloudy','overcast','gentle','light','fierce','violent',
+    'pleasant','lovely','awful','terrible','busy','occupied','free','ready','prepared','unprepared','possible','feasible','impossible','certain',
+    'sure','uncertain','unsure','simple','easy','difficult','beautiful','pretty','ugly','unattractive','interesting','fascinating','boring','dull',
+    'important','significant','unimportant','minor','major','right','correct','wrong','incorrect','usual','normal','unusual','strange','lucky',
+    'unlucky','unfortunate','exciting','thrilling','disappointing','frustrating','sweet','bitter','harsh','dear','daily','everyday','regular',
+    'irregular','gradual','sudden','abrupt','steady','stable','unstable','rapid','swift','substantial','considerable','slight','constant','fixed',
+    'variable','abundant','plentiful','scarce','limited','sufficient','adequate','insufficient','numerous','many','few','accurate','precise',
+    'inaccurate','reliable','dependable','unreliable','valid','sound','invalid','flawed','objective','impartial','biased','logical','rational',
+    'illogical','irrational','relevant','related','irrelevant','unrelated','obvious','evident','obscure','unclear','likely','probable','unlikely',
+    'improbable','educated','literate','uneducated','compulsory','mandatory','optional','practical','advanced','higher','basic','elementary',
+    'natural','artificial','sustainable','unsustainable','urban','rural','domestic','internal','foreign','external','local','regional','global',
+    'worldwide','inhabited','deserted','central','inner','outer','equal','equivalent','unequal','uneven','fair','just','unfair','unjust',
+    'wealthy','affluent','poor','beneficial','helpful','harmful','damaging','mental','psychological','physical','bodily','temporary','permanent',
+    'lasting','modern','contemporary','outdated','obsolete','manual','innovative','original','conventional','traditional','complex','complicated',
+    'straightforward','uncomplicated','legal','lawful','illegal','unlawful','innocent','guilty','recent','diverse','varied','uniform','familiar',
+    'known','unfamiliar','unknown','common','widespread','rare','uncommon','native','imported','intentional','deliberate','accidental','unintended',
+    'immediate','indirect','secondary','positive','favourable','negative','similar','alike','different','distinct','identical','same','dissimilar',
+    'superior','better','inferior','worse','comparable','parallel','contrary','general','specific','particular','restricted','occasional',
+    'continuous','brief','fertile','productive','visible','noticeable','invisible','hidden','shallow','deep','profound','solid','firm','liquid',
+    'fluid','wild','tame','living','harmless','public','private','independent','accessible','reachable','inaccessible','unreachable','voluntary',
+    'willing','forced','strict','rigid','flexible','adaptable','essential','vital','unnecessary','needless','effective','successful','ineffective',
+    'unsuccessful','valuable','useful','useless','worthless','severe','serious','desirable','wanted','undesirable','unwanted','previous','earlier',
+    'initial','first','final','last','past','former','future','forthcoming','partial','confident','assured','hesitant','fluent','smooth','broken',
+    'expressive','flat','formal','official','informal','casual','passive','inactive','entertaining','amusing','tedious','tiresome','convincing',
+    'unconvincing','credible','believable','incredible','unbelievable','consistent','sharp','crisp','blurry','fuzzy','horizontal','level','vertical',
+    'upright','constructive','destructive','prompt','delayed','memorable','unforgettable','ordinary','intelligent','stupid','respectful',
+    'disrespectful','insulting','appropriate','suitable','inappropriate','unsuitable','agreeable','acceptable','unacceptable','qualified','eligible',
+    'experienced','inexperienced','senior','junior','skilled','diligent','hardworking','lazy','idle','punctual','timely','careful','cautious',
+    'careless','reckless','responsible','accountable','irresponsible','efficient','inefficient','wasteful','decisive','absent','missing',
+    'affordable','reasonable','unaffordable','loyal','faithful','disloyal','standard','perfect','flawless','defective','faulty','ethical','moral',
+    'immoral','transparent','secretive','guarded','professional','competent','capable','incapable','profitable','lucrative','unprofitable',
+    'realistic','impractical','unrealistic','ambitious','driven','authorised','approved','forbidden'
+  ]);
+
+  function detectPOS(w) {
+    const wl = w.word.toLowerCase();
+    if (CURATED_DEEP_DIVE && CURATED_DEEP_DIVE[wl] && CURATED_DEEP_DIVE[wl].pos) {
+      return CURATED_DEEP_DIVE[wl].pos.toLowerCase();
+    }
+    if (KNOWN_ADJ.has(wl)) return 'adjective';
+    if (wl.endsWith('ly') && wl.length > 4 && !KNOWN_ADJ.has(wl)) return 'adverb';
+    if (/(tion|sion|ment|ness|ity|ance|ence|ship|ism|ist|hood|logy|ture)$/.test(wl)) return 'noun';
+    if (/(ise|ize|ify|ate)$/.test(wl)) return 'verb';
+    if (/(able|ible|ful|less|ous|ive|ical|ant|ent)$/.test(wl)) return 'adjective';
+    if (/(ing|ed)$/.test(wl) && wl.length > 4) return 'participle';
+    return 'general';
+  }
+
   // Dictionary-style Extra Examples (5 fresh sentences) + Usage Patterns for ALL 2,000 words
   function buildUsageAndPatterns(w) {
     const word = w.word;
     const wl = word.toLowerCase();
+    const curatedDD = CURATED_DEEP_DIVE && CURATED_DEEP_DIVE[wl];
+    if (curatedDD && curatedDD.extraExamples && curatedDD.usagePatterns) {
+      return {
+        examples: curatedDD.extraExamples,
+        adverbs: curatedDD.usagePatterns.adverbs || [],
+        verbs: curatedDD.usagePatterns.verbs || [],
+        phrases: curatedDD.usagePatterns.phrases || []
+      };
+    }
+
     const CURATED_PATTERNS = {
       implement: {
         examples: [
@@ -1415,13 +1485,24 @@
 
     if (CURATED_PATTERNS[wl]) return CURATED_PATTERNS[wl];
 
-    const synHint = w.syn ? ` (close to “${w.syn}”)` : '';
-    const isAdv = wl.endsWith('ly') && wl.length > 4;
-    const isIng = wl.endsWith('ing') && wl.length > 4;
-    const isEd = wl.endsWith('ed') && wl.length > 4;
-    const isNoun = /(tion|sion|ment|ness|ity|ance|ence|ship)$/.test(wl);
+    const pos = detectPOS(w);
+    const synHint = w.syn ? ` (similar to “${w.syn}”)` : '';
 
-    if (isAdv) {
+    if (pos === 'adjective' || pos === 'participle') {
+      return {
+        examples: [
+          `This example shows a very ${wl} situation in everyday life.`,
+          `People often describe that place or idea as ${wl}.`,
+          `The report pointed out a ${wl} detail that many readers noticed.`,
+          `Is it really ${wl}, or is it just the opposite${w.ant ? ` (${w.ant})` : ''}?`,
+          `Using the adjective “${word}” before a noun makes your description clearer.`
+        ],
+        adverbs: [`very ${wl}`, `quite ${wl}`, `fairly ${wl}`, `truly ${wl}`],
+        verbs: [`is ${wl}`, `looks ${wl}`, `seems ${wl}`, `becomes ${wl}`],
+        phrases: [`a ${wl} example`, `a ${wl} place`, `${wl} condition`]
+      };
+    }
+    if (pos === 'adverb') {
       return {
         examples: [
           `She explained the final step ${wl} so everyone could follow.`,
@@ -1431,11 +1512,11 @@
           `Speaking ${wl} helps listeners trust your message.`
         ],
         adverbs: ['very', 'quite', 'more', 'too'],
-        verbs: ['act', 'speak', 'work', 'respond', 'handle'],
+        verbs: [`act ${wl}`, `speak ${wl}`, `work ${wl}`, `respond ${wl}`],
         phrases: [`${wl} done`, `${wl} managed`, `used ${wl}`]
       };
     }
-    if (isNoun) {
+    if (pos === 'noun') {
       return {
         examples: [
           `Strong ${wl} makes everyday teamwork much easier.`,
@@ -1445,40 +1526,47 @@
           `They measured how ${wl} improved results over six months.`
         ],
         adverbs: ['strong', 'clear', 'real', 'steady', 'full'],
-        verbs: ['build', 'show', 'improve', 'require', 'lack'],
+        verbs: [`build ${wl}`, `show ${wl}`, `improve ${wl}`, `require ${wl}`],
         phrases: [`lack of ${wl}`, `sense of ${wl}`, `level of ${wl}`]
       };
     }
-    if (isIng || isEd) {
+    if (pos === 'verb') {
       return {
         examples: [
-          `Many readers found the ${wl} approach easy to understand.`,
-          `A ${wl} response can make a big difference in tense moments.`,
-          `Our group stayed focused on the ${wl} parts of the task.`,
-          `Experts say a ${wl} plan saves both time and energy.`,
-          `Do you think this ${wl} method works better for beginners?`
+          `Try to ${wl} carefully when handling an important task.`,
+          `Good habits make it easier to ${wl}${synHint} every day.`,
+          `The manager explained how to ${wl} without wasting time.`,
+          `We need to ${wl} properly before the final deadline arrives.`,
+          `How would you ${wl} this in a simple real-life situation?`
         ],
-        adverbs: ['very', 'really', 'highly', 'fairly', 'widely'],
-        verbs: ['seem', 'become', 'remain', 'feel', 'look'],
-        phrases: [`${wl} result`, `${wl} system`, `widely ${wl}`]
+        adverbs: ['properly', 'clearly', 'quickly', 'carefully', 'easily'],
+        verbs: [`decide to ${wl}`, `try to ${wl}`, `learn to ${wl}`, `need to ${wl}`],
+        phrases: [`easy to ${wl}`, `hard to ${wl}`, `ready to ${wl}`]
       };
     }
+    // Safe fallback for uncertain POS — NEVER force broken "try to <word>" grammar!
     return {
       examples: [
-        `Try to ${wl} carefully when handling an important task.`,
-        `Good habits make it easier to ${wl}${synHint} every day.`,
-        `The manager explained how to ${wl} without wasting time.`,
-        `We need to ${wl} properly before the final deadline arrives.`,
-        `How would you ${wl} this in a simple real-life situation?`
+        `Meaning check: “${word}” means “${w.bn}”${synHint}.`,
+        w.syn ? `Compare “${word}” with its close synonym “${w.syn}”.` : `Say “${word}” aloud with its pronunciation (${w.pron}).`,
+        w.ant ? `Contrast “${word}” with its opposite “${w.ant}”.` : `Look up how “${word}” is used in your current lesson.`,
+        `Practice writing your own sentence below using “${word}” naturally.`,
+        `Double-check the part of speech of “${word}” before using it in a sentence.`
       ],
-      adverbs: ['properly', 'clearly', 'quickly', 'carefully', 'easily'],
-      verbs: ['decide to', 'try to', 'learn to', 'need to', 'agree to'],
-      phrases: [`easy to ${wl}`, `hard to ${wl}`, `ready to ${wl}`]
+      adverbs: w.syn ? [`≈ ${w.syn}`] : ['everyday use'],
+      verbs: w.ant ? [`≠ ${w.ant}`] : [`${w.bn}`],
+      phrases: [`${word} (${w.bn})`]
     };
   }
 
   function renderUsagePatternsHTML(w) {
     const up = buildUsageAndPatterns(w);
+    const pos = detectPOS(w);
+    const secondLabel = pos === 'adjective' || pos === 'participle'
+      ? `Linking Verb + ${w.word}`
+      : pos === 'verb'
+        ? `Verb + ${w.word}`
+        : `Key Associations`;
     return `
       <div class="dd-sec">
         <div class="dd-sec-title">➕ Extra Examples (5)</div>
@@ -1495,12 +1583,12 @@
       <div class="dd-sec">
         <div class="dd-sec-title">🧩 Usage Patterns &amp; Collocations</div>
         <div class="coll-group">
-          <div class="coll-label">Adverb / Modifier</div>
+          <div class="coll-label">${pos === 'adjective' ? 'Adverb + Adjective' : 'Adverb / Modifier'}</div>
           <div class="coll-chips">${up.adverbs.map((x) => `<span class="coll-chip">${esc(x)}</span>`).join('')}</div>
         </div>
         <div class="coll-group">
-          <div class="coll-label">Verb + ${esc(w.word)}</div>
-          <div class="coll-chips">${up.verbs.map((x) => `<span class="coll-chip">${esc(x)} <strong>${esc(w.word)}</strong></span>`).join('')}</div>
+          <div class="coll-label">${esc(secondLabel)}</div>
+          <div class="coll-chips">${up.verbs.map((x) => `<span class="coll-chip">${esc(x)}</span>`).join('')}</div>
         </div>
         <div class="coll-group">
           <div class="coll-label">Common Phrases</div>

@@ -83,6 +83,91 @@ window.CURATED_DEEP_DIVE = {
     trickExample: 'Abolish = আনুষ্ঠানিকভাবে শেষ করে দেওয়া।'
   },
 
+  ancient: {
+    ipa: '/ˈeɪnʃənt/',
+    pos: 'Adjective',
+    register: 'Everyday / Formal',
+    level: 'A2–B2',
+    bnFull: 'প্রাচীন',
+    synonyms: ['Very old', 'Age-old', 'Long-standing'],
+    antonyms: ['Modern', 'Recent'],
+    easyMeaning: {
+      bn: 'অনেক আগের সময়ের কোনো কিছু বোঝাতে “ancient” ব্যবহার করা হয়।',
+      en: 'Ancient means belonging to a time very long ago.'
+    },
+    examplesOfDay: [
+      { tag: '1. History 🏛️', en: 'This is an ancient city.', bn: 'এটি একটি প্রাচীন শহর।' },
+      { tag: '2. Travel 🛕', en: 'We visited an ancient temple.', bn: 'আমরা একটি প্রাচীন মন্দির পরিদর্শন করেছি।' },
+      { tag: '3. Culture 📜', en: 'Egypt has an ancient history.', bn: 'মিশরের একটি প্রাচীন ইতিহাস রয়েছে।' }
+    ],
+    formula: 'Ancient = প্রাচীন (Adjective)',
+    intro: 'Ancient means belonging to a time very long ago. Note: "age-old" fits traditions (age-old tradition), not places like Egypt (say "ancient Egypt").',
+    bnMeaning: 'বাংলায়: প্রাচীন (বিশেষণ / Adjective)',
+    logic: {
+      title: 'Understand the Basic Logic',
+      story: 'When something belongs to a very distant past (hundreds or thousands of years ago), we describe it as ancient.',
+      flow: 'Very Distant Past → Describes a Noun (Adjective) → Ancient + Noun',
+      exampleEn: 'Egypt has an ancient history.',
+      exampleBn: 'মিশরের একটি প্রাচীন ইতিহাস রয়েছে।',
+      sameAs: 'Very old (belonging to a distant past)',
+      takeaway: 'Ancient = প্রাচীন (Adjective — NOT a verb!)'
+    },
+    everydayExamples: [
+      { type: '🟢 City', en: 'This is an ancient city.', bn: 'এটি একটি প্রাচীন শহর।' },
+      { type: '🛕 Temple', en: 'We visited an ancient temple.', bn: 'আমরা একটি প্রাচীন মন্দির পরিদর্শন করেছি।' },
+      { type: '📜 History', en: 'Egypt has an ancient history.', bn: 'মিশরের একটি প্রাচীন ইতিহাস রয়েছে।' },
+      { type: '🏺 Discovery', en: 'They discovered an ancient building.', bn: 'তারা একটি প্রাচীন ভবন আবিষ্কার করেছে।' },
+      { type: '✨ Tradition', en: 'This tradition is ancient.', bn: 'এই ঐতিহ্যটি প্রাচীন।' }
+    ],
+    structures: [
+      { label: 'Pattern 1: Ancient + Noun', formula: 'Ancient + Noun', example: 'Ancient history • Ancient civilization • Ancient architecture' },
+      { label: 'Pattern 2: Subject + be + ancient', formula: 'Subject + be verb + ancient', example: 'This building is ancient. • These traditions are ancient.' }
+    ],
+    similarWords: [
+      { word: 'Ancient', bn: 'প্রাচীন', usage: 'শহর, সভ্যতা, ইতিহাস, মন্দির' },
+      { word: 'Very old', bn: 'অনেক পুরোনো', usage: 'যেকোনো পুরোনো বস্তু বা স্থান' },
+      { word: 'Age-old', bn: 'বহু প্রাচীন', usage: 'প্রথা, ঐতিহ্য (যেমন: age-old tradition)' },
+      { word: 'Long-standing', bn: 'দীর্ঘদিনের', usage: 'সম্পর্ক, নিয়ম, ঐতিহ্য' }
+    ],
+    mistakes: [
+      { wrong: 'This is an ancient.', right: 'This is an ancient building.', why: '“Ancient” একটি adjective — এর পর সাধারণত একটি noun দিতে হয়।' },
+      { wrong: 'This building is anciently.', right: 'This building is ancient.', why: 'Noun বর্ণনা করতে adjective “ancient” বসে, adverb নয়।' },
+      { wrong: 'Try to ancient carefully.', right: 'Try to preserve ancient ruins carefully.', why: '“Ancient” কখনো verb নয় — তাই এর আগে “to” বসানো ভুল।' }
+    ],
+    collocations: [
+      { en: 'Ancient history', bn: 'প্রাচীন ইতিহাস' },
+      { en: 'Ancient civilization', bn: 'প্রাচীন সভ্যতা' },
+      { en: 'Ancient ruins', bn: 'প্রাচীন ধ্বংসাবশেষ' },
+      { en: 'Ancient manuscript', bn: 'প্রাচীন পাণ্ডুলিপি' },
+      { en: 'Ancient temple', bn: 'প্রাচীন মন্দির' },
+      { en: 'Ancient culture', bn: 'প্রাচীন সংস্কৃতি' },
+      { en: 'Ancient traditions', bn: 'প্রাচীন ঐতিহ্য' },
+      { en: 'Ancient times', bn: 'প্রাচীন কাল' }
+    ],
+    extraExamples: [
+      'My grandfather loves ancient history.',
+      'This museum has many ancient objects.',
+      'They studied ancient Egyptian culture.',
+      'We visited an ancient village.',
+      'These ancient ruins attract many tourists.'
+    ],
+    usagePatterns: {
+      adverbs: ['very ancient', 'truly ancient', 'remarkably ancient'],
+      verbs: ['discover ancient', 'study ancient', 'preserve ancient', 'visit ancient'],
+      phrases: ['ancient civilization', 'ancient ruins', 'ancient manuscript', 'ancient temple', 'ancient times']
+    },
+    quizInstruction: 'Test your understanding of “ancient” (Adjective).',
+    quiz: [
+      { type: 'Meaning Test', q: 'What does “ancient” mean in Bangla?', opts: ['আধুনিক', 'প্রাচীন', 'নতুন'], ans: 1, why: 'Ancient মানে প্রাচীন — অনেক আগের সময়ের কোনো কিছু।' },
+      { type: 'Part of Speech', q: 'What is the part of speech of “ancient”?', opts: ['Verb', 'Adjective', 'Adverb'], ans: 1, why: 'Ancient একটি Adjective (বিশেষণ), কারণ এটি noun (যেমন city, temple) বর্ণনা করে।' },
+      { type: 'Antonym Test', q: 'What is the opposite of “ancient”?', opts: ['Modern', 'Age-old', 'Very old'], ans: 0, why: 'Ancient (প্রাচীন)-এর বিপরীত হলো Modern (আধুনিক) বা Recent।' },
+      { type: 'Fill in the Blank', q: 'This is an _____ temple.', opts: ['ancient', 'anciently', 'to ancient'], ans: 0, why: 'Noun “temple”-এর আগে adjective “ancient” বসে।' },
+      { type: 'Translation Test', q: 'এটি একটি প্রাচীন শহর।', opts: ['This is a modern city.', 'This is an ancient city.', 'This city is anciently.'], ans: 1, why: '“ancient” vowel sound দিয়ে শুরু হওয়ায় আগে “an” বসে: an ancient city।' }
+    ],
+    trick: 'মনে রাখুন: Ancient = Adjective (প্রাচীন সভ্যতা, শহর, মন্দির — যেমন ancient Egypt, ancient history)।',
+    trickExample: 'We visited an ancient temple in Egypt.'
+  },
+
   unless: {
     formula: 'Unless = If not',
     intro: 'Unless means “if not” or “except if.” We use unless when something will happen or not happen depending on a condition.',
